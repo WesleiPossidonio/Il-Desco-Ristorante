@@ -54,10 +54,11 @@
   .cta-primary:hover .cta-arrow { transform: translate(0.1875rem, -0.1875rem); }
   .cta-secondary:hover { color: #f5efe3; }
   .cta-secondary:hover .cta-underline { transform: scaleX(1); }
+  .menu-download:hover svg { transform: translate(0.1875rem, -0.1875rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cta-primary, .cta-arrow, .cta-secondary, .cta-underline { transition-duration: .01ms !important; }
+  .cta-primary, .cta-arrow, .cta-secondary, .cta-underline, .menu-download svg { transition-duration: .01ms !important; }
 }
 
 /* Privacy surfaces: incumbent cream, wine and gold only. Kept outside hero flow. */

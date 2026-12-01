@@ -18,7 +18,7 @@ const entries = blocks.map(block => ({
   values: Object.fromEntries([...block.matchAll(/^  ([\w-]+) = "([^"]+)"/gm)].map(x => [x[1], x[2]]))
 }));
 const matches = (pattern, path) => pattern === path || (pattern?.includes('*') && new RegExp('^' + pattern.split('*').map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$').test(path));
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.xml': 'application/xml', '.txt': 'text/plain', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.xml': 'application/xml', '.txt': 'text/plain', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.pdf': 'application/pdf' };
 
 const tls = process.env.TEST_TLS_CERT && process.env.TEST_TLS_KEY;
 const serve = tls ? createHttpsServer : createHttpServer;

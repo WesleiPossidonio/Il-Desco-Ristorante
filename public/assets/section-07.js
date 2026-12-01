@@ -11,6 +11,8 @@ if (window.gsap && window.ScrollTrigger) {
       const rule = finale.querySelector('[data-finale-rule]');
       const lines = gsap.utils.toArray('[data-finale-line]', finale);
       const copy = finale.querySelector('[data-finale-copy]');
+      const festivities = finale.querySelector('[data-finale-feste]');
+      const proposals = gsap.utils.toArray('[data-finale-proposta]', finale);
       const cta = finale.querySelector('[data-finale-cta]');
       const signature = finale.querySelector('[data-finale-signature]');
       const footerItems = gsap.utils.toArray('[data-finale-footer-item]', footer);
@@ -28,12 +30,16 @@ if (window.gsap && window.ScrollTrigger) {
             { scaleX: 1, duration: .65, ease: 'power2.out' }, 0)
             .fromTo(lines, { yPercent: 105 },
               { yPercent: 0, duration: .88, stagger: .09, ease: 'power3.out' }, .12)
-            .fromTo(copy, { opacity: 0, y: 10 },
+            .fromTo(copy, { opacity: .7, y: 10 },
               { opacity: 1, y: 0, duration: .62, ease: 'power2.out' }, .52)
+            .fromTo(festivities, { opacity: .7, y: 12 },
+              { opacity: 1, y: 0, duration: .7, ease: 'power2.out' }, .68)
+            .fromTo(proposals, { x: 10, opacity: .7 },
+              { x: 0, opacity: 1, duration: .6, stagger: .1, ease: 'power2.out' }, .84)
             .fromTo(cta, { opacity: .7, y: 8 },
-              { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, .69)
+              { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, 1.03)
             .fromTo(signature, { opacity: 0 },
-              { opacity: 1, duration: .48, ease: 'power2.out' }, .89);
+              { opacity: 1, duration: .48, ease: 'power2.out' }, 1.18);
         }
       });
 
@@ -54,7 +60,7 @@ if (window.gsap && window.ScrollTrigger) {
         footerTrigger.kill();
         timeline?.kill();
         footerTimeline?.kill();
-        gsap.set([rule, ...lines, copy, cta, signature, ...footerItems],
+        gsap.set([rule, ...lines, copy, festivities, ...proposals, cta, signature, ...footerItems],
           { clearProps: 'transform,opacity,transformOrigin' });
       };
     });
