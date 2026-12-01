@@ -1,20 +1,43 @@
-import { readFile, mkdir, cp, writeFile, access, rm } from 'node:fs/promises';
-const c = JSON.parse(await readFile('content/landing.json', 'utf8'));
-if (c.whatsappNumber && !/^[1-9]\d{7,14}$/.test(c.whatsappNumber)) throw new Error('Invalid international WhatsApp number');
-for (const asset of [c.heroImage, c.restaurantImage, c.menuPdf].filter(Boolean)) {
-  if (!asset.startsWith('assets/') || asset.includes('..')) throw new Error('Assets must use local assets/ paths');
-  await access(`public/${asset}`);
+import { cp, mkdir, readFile, readdir, rm, stat } from 'node:fs/promises';
+import { join, resolve, relative } from 'node:path';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+
+const root = resolve(import.meta.dirname, '..');
+const out = join(root, 'dist');
+const assets = [
+  'ScrollTrigger.min.js', 'call-action-1600.webp', 'call-action-2400.webp', 'call-action-960.webp',
+  'consent.js', 'desco-ambiente-3be6791-1200.webp', 'desco-ambiente-3be6791-720.webp',
+  'desco-natale-640.webp', 'desco-natale-768.webp', 'desco-sala-360.webp', 'desco-sala-700.webp',
+  'favicon-64.png', 'gsap.min.js', 'hero-1600.webp', 'hero-900.webp', 'hero.js',
+  'logo-hero.png', 'mosaico-01.webp', 'mosaico-02.webp', 'mosaico-03.webp',
+  'mosaico-04.webp', 'mosaico-05.webp', 'mosaico-06.webp', 'natale-social-1200x630.jpg',
+  'privacy-config.js', 'rede-lossless.webp', 'section-02.js', 'section-03.js',
+  'section-04.js', 'section-05.js', 'section-06.js', 'section-07.js', 'styles.css', 'tracking.js'
+];
+
+// Fail closed if HTML/CSS starts referencing another first-party asset without review.
+const html = await readFile(join(root, 'index.html'), 'utf8');
+const css = await readFile(join(root, 'public/assets/styles.css'), 'utf8');
+const paths = [...(html + css).matchAll(/\/public\/assets\/([\w.-]+\.(?:js|css|png|jpe?g|webp|svg|pdf|woff2?))/g)].map(x => x[1]);
+for (const name of paths) assert.ok(assets.includes(name), `Asset must be explicitly approved: ${name}`);
+const jsonld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g) || [];
+assert.equal(jsonld.length, 1, 'Expected exactly one JSON-LD block');
+const body = jsonld[0].slice(jsonld[0].indexOf('>') + 1, -'</script>'.length);
+const hash = createHash('sha256').update(body).digest('base64');
+const config = await readFile(join(root, 'netlify.toml'), 'utf8');
+assert.ok(config.includes(`'sha256-${hash}'`), 'Update CSP JSON-LD hash when structured data changes');
+assert.ok(config.includes('publish = "dist"'), 'Publish directory must be dist');
+assert.ok(resolve(out) !== root && relative(root, out) === 'dist', 'Unsafe build directory');
+
+await rm(out, { recursive: true, force: true });
+await mkdir(join(out, 'public/assets'), { recursive: true });
+for (const file of ['index.html', '404.html', 'robots.txt', 'sitemap.xml']) {
+  await cp(join(root, file), join(out, file));
 }
-const schema = JSON.stringify({ '@context':'https://schema.org', '@type':'Restaurant', name:'Il Desco Ristorante', url:'https://www.ildescopadova.com/it/home/', address:{'@type':'PostalAddress', addressLocality:'Padova', addressCountry:'IT'} }).replaceAll('<', '\\u003c');
-const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const image = (path, alt, hero=false) => path ? `<img src="${esc(path)}" alt="${esc(alt)}" width="${hero ? 1672 : 4500}" height="${hero ? 941 : 3000}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">` : '';
-const contact = location => c.whatsappNumber ? `<a class="button" data-cta-location="${location}" href="https://wa.me/${esc(c.whatsappNumber)}?text=${encodeURIComponent(c.whatsappMessage)}">Richiedi disponibilità</a>` : '<p class="availability">Il contatto WhatsApp sarà disponibile a breve.</p>';
-let html = await readFile('templates/landing.html', 'utf8');
-const values = {...c, schema, heroContact:contact('hero'), footerContact:contact('footer'), title:esc(c.title), description:esc(c.description), heroText:esc(c.heroText), presentationText:esc(c.presentationText), hero:image(c.heroImage,'',true), restaurant:image(c.restaurantImage,'Gli interni del ristorante Il Desco'), menus:c.menus.length ? c.menus.map(m=>`<article class="menu-card" aria-labelledby="${esc(m.id)}"><h3 id="${esc(m.id)}">${esc(m.name)}</h3><p class="menu-price">${esc(m.price)} <span>a persona</span></p><ul class="menu-courses">${m.courses.map(course=>`<li>${esc(course)}</li>`).join('')}</ul></article>`).join('') : '<p>Le proposte di Natale stanno arrivando.</p>', menuPdf:esc(c.menuPdf)};
-html = html.replace(/\{\{(\w+)\}\}/g, (_, key) => values[key] ?? '');
-await rm('dist', {recursive:true, force:true});
-await mkdir('dist/assets', {recursive:true});
-await cp('public', 'dist', {recursive:true});
-await writeFile('dist/index.html',html);
-await writeFile('dist/robots.txt','User-agent: *\nDisallow: /\n');
-console.log('Static preview built; contact and menus reflect the confirmed content configuration.');
+for (const name of assets) await cp(join(root, 'public/assets', name), join(out, 'public/assets', name));
+const published = await readdir(join(out, 'public/assets'));
+assert.deepEqual(published.sort(), assets.sort());
+const bytes = (await Promise.all([...(await readdir(out)).filter(x => x !== 'public').map(x => stat(join(out, x))), ...published.map(x => stat(join(out, 'public/assets', x)))]))
+  .reduce((sum, file) => sum + file.size, 0);
+console.log(`Published ${published.length + 4} files, ${bytes} bytes to dist/`);

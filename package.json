@@ -1,13 +1,18 @@
 {
-  "name": "il-desco-natale",
+  "name": "il-desco-ristorante-v2",
   "private": true,
-  "version": "0.1.0",
   "scripts": {
-    "build": "node scripts/build.mjs && tailwindcss -i src/styles/input.css -o dist/assets/style.css --minify",
-    "check": "node scripts/check.mjs"
+    "dev": "npm run build:css && npx serve . -l 4173",
+    "build:css": "tailwindcss -i ./src/input.css -o ./public/assets/styles.css --minify",
+    "watch:css": "tailwindcss -i ./src/input.css -o ./public/assets/styles.css --watch",
+    "build": "npm run build:css && node scripts/build.mjs"
   },
   "devDependencies": {
-    "@tailwindcss/cli": "4.1.18",
-    "tailwindcss": "4.1.18"
+    "@tailwindcss/cli": "^4.3.5",
+    "serve": "^14.2.8",
+    "tailwindcss": "^4.3.5"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1"
   }
 }

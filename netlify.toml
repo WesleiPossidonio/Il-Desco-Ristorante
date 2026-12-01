@@ -1,4 +1,90 @@
-# Only PR previews use the new landing. Production settings remain in Netlify.
-[context.deploy-preview]
-  command = "npm run build && npm run check"
-  publish = "dist"
+[build]
+command = "npm run build"
+publish = "dist"
+
+# Legal drafts are local-review only. Remove these forced redirects ONLY after
+# the controller approves both policies and the tracking inventory is audited.
+[[redirects]]
+from = "/privacy-policy.html"
+to = "/index.html"
+status = 302
+force = true
+
+# A single source for HTTP headers. Netlify supports wildcards within path segments.
+[[headers]]
+for = "/*"
+[headers.values]
+  X-Content-Type-Options = "nosniff"
+  Referrer-Policy = "strict-origin-when-cross-origin"
+  X-Frame-Options = "DENY"
+  Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-AzSQy6XwAqhfgEdszEN81zawEUZiqHvhSn63KtT/BZU='; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; frame-ancestors 'none'; form-action 'self'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests"
+
+[[headers]]
+for = "/index.html"
+[headers.values]
+  Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+for = "/"
+[headers.values]
+  Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+for = "/404.html"
+[headers.values]
+  Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+for = "/public/assets/*.js"
+[headers.values]
+  Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+for = "/public/assets/*.css"
+[headers.values]
+  Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+for = "/public/assets/*.webp"
+[headers.values]
+  Cache-Control = "public, max-age=86400, must-revalidate"
+
+[[headers]]
+for = "/public/assets/*.png"
+[headers.values]
+  Cache-Control = "public, max-age=86400, must-revalidate"
+
+[[headers]]
+for = "/public/assets/*.jpg"
+[headers.values]
+  Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+for = "/robots.txt"
+[headers.values]
+  Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+for = "/sitemap.xml"
+[headers.values]
+  Cache-Control = "public, max-age=0, must-revalidate"
+
+[[redirects]]
+from = "/cookie-policy.html"
+to = "/index.html"
+status = 302
+force = true
+
+# Netlify (and static preview servers) may expose clean URLs for .html files.
+[[redirects]]
+from = "/privacy-policy"
+to = "/index.html"
+status = 302
+force = true
+
+[[redirects]]
+from = "/cookie-policy"
+to = "/index.html"
+status = 302
+force = true

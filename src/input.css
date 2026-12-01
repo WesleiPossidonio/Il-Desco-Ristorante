@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #f5efe3;
+  --color-gold: #d8b879;
+  --color-wine: #241008;
+  --color-scrolled-header: #140b06;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; color-scheme: dark; }
+  body { margin: 0; }
+  a { touch-action: manipulation; }
+  ::selection { background: #d8b879; color: #241008; }
+}
+
+.hero-veil {
+  background: linear-gradient(90deg, rgba(13, 5, 3, .76) 0%, rgba(13, 5, 3, .55) 31%, rgba(13, 5, 3, .12) 64%, transparent 100%),
+              linear-gradient(0deg, rgba(13, 5, 3, .48), transparent 29%);
+}
+
+.hero-frame { min-height: 100svh; }
+.hero-photo { object-position: 50% 50%; }
+.hero-line { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.hero-line > span { display: inline-block; }
+.site-header { transition: background-color .24s cubic-bezier(.23, 1, .32, 1); }
+.site-header.is-scrolled { background-color: var(--color-scrolled-header); }
+
+/* Section 02: preserve the supplied pattern's original color and transparency. */
+.section-02-texture {
+  background: url('/public/assets/rede-lossless.webp') center / 100% 100% no-repeat;
+  opacity: .78;
+}
+
+/* Section 04: a lightweight woven diamond repeat, fading into the original wine ground. */
+.section-04-ornament {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23d8b879' stroke-opacity='.28' stroke-width='.8'%3E%3Cpath d='M28 1 55 28 28 55 1 28Z M28 10 46 28 28 46 10 28Z M0 0 28 28 56 0M0 56 28 28 56 56'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 3.5rem 3.5rem;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+}
+
+@media (max-width: 47.9375rem) {
+  .hero-photo { object-position: 55% 50%; }
+  .hero-veil {
+    background: linear-gradient(90deg, rgba(13, 5, 3, .78), rgba(13, 5, 3, .54) 76%, rgba(13, 5, 3, .25)),
+                linear-gradient(0deg, rgba(13, 5, 3, .72), transparent 40%);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta-primary:hover { background-color: #f5efe3; }
+  .cta-primary:hover .cta-arrow { transform: translate(0.1875rem, -0.1875rem); }
+  .cta-secondary:hover { color: #f5efe3; }
+  .cta-secondary:hover .cta-underline { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-primary, .cta-arrow, .cta-secondary, .cta-underline { transition-duration: .01ms !important; }
+}
+
+/* Privacy surfaces: incumbent cream, wine and gold only. Kept outside hero flow. */
+.privacy-banner[hidden] { display: none; }
+.privacy-dialog:not([open]) { display: none; }
+.privacy-banner { position: fixed; z-index: 40; bottom: max(1.25rem, env(safe-area-inset-bottom)); left: 1.25rem; width: min(26.5rem, calc(100vw - 2.5rem)); max-height: min(90svh, 40rem); overflow: auto; padding: 1.5rem; background: var(--color-wine); color: var(--color-cream); box-shadow: 0 .75rem 2rem rgb(20 11 6 / .35); animation: privacy-enter .24s cubic-bezier(.2,.8,.2,1) both; }
+.privacy-banner-title { margin: 0 2.5rem .6rem 0; font: 1.65rem/1.12 var(--font-display); }
+.privacy-banner-copy { font-size: .875rem; line-height: 1.55; }
+.privacy-close { position: absolute; right: .65rem; top: .65rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; cursor: pointer; color: inherit; }
+.privacy-banner-actions, .privacy-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: 1.1rem; }
+.privacy-choice, .privacy-save { min-height: 2.75rem; padding: .55rem .6rem; border: 1px solid var(--color-cream); color: var(--color-cream); background: transparent; font-size: .8125rem; font-weight: 600; cursor: pointer; transition: background-color .18s, color .18s, transform .18s; }
+.privacy-save { grid-column: 1 / -1; border-color: var(--color-gold); background: var(--color-gold); color: var(--color-wine); }
+.privacy-text-button { min-height: 2.75rem; margin-top: .35rem; cursor: pointer; font-size: .875rem; font-weight: 600; text-decoration: underline; text-underline-offset: .25em; }
+.privacy-banner-links, .privacy-modal-links { display: flex; flex-wrap: wrap; gap: .45rem 1.25rem; margin-top: .5rem; padding-top: .75rem; border-top: 1px solid color-mix(in srgb, var(--color-cream) 35%, transparent); font-size: .8125rem; text-decoration: underline; text-underline-offset: .2em; }
+.privacy-feedback { font-size: .8125rem; line-height: 1.5; }
+.privacy-feedback:empty { display: none; }
+.privacy-dialog { position: fixed; margin: auto; width: min(38rem, calc(100vw - 2rem)); max-height: min(88svh, 50rem); overflow-y: auto; padding: 0; background: var(--color-wine); color: var(--color-cream); box-shadow: 0 1.5rem 3rem rgb(20 11 6 / .4); }
+.privacy-dialog[open] { animation: privacy-enter .2s cubic-bezier(.2,.8,.2,1) both; }
+.privacy-dialog::backdrop { background: rgb(20 11 6 / .76); }
+.privacy-dialog-inner { position: relative; padding: clamp(1.25rem, 4vw, 2.25rem); }
+.privacy-eyebrow { margin-bottom: .75rem; color: var(--color-gold); font-size: .6875rem; letter-spacing: .2em; }
+.privacy-dialog h2 { max-width: 30rem; padding-right: 2rem; font: clamp(2rem, 6vw, 2.75rem)/1.08 var(--font-display); }
+.privacy-dialog-intro { margin-top: .85rem; font-size: .9375rem; line-height: 1.55; }
+.privacy-category { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 0; border-bottom: 1px solid color-mix(in srgb, var(--color-cream) 35%, transparent); }
+.privacy-category:first-of-type { margin-top: 1rem; }
+.privacy-category h3, .privacy-category strong { display: block; font: 1.25rem/1.2 var(--font-display); }
+.privacy-category p, .privacy-category label, .privacy-category span > span { display: block; margin-top: .45rem; font-size: .875rem; line-height: 1.5; }
+.privacy-category small { display: block; margin-top: .5rem; font-size: .75rem; line-height: 1.45; }
+.privacy-always { flex: none; font-size: .75rem; font-weight: 600; }
+.privacy-toggle-row { cursor: pointer; }
+.privacy-toggle { flex: none; width: 1.4rem; height: 1.4rem; accent-color: var(--color-gold); color-scheme: dark; cursor: pointer; }
+.privacy-modal-links { margin-top: 1.1rem; border: 0; }
+.privacy-banner :is(button, a):focus-visible, .privacy-dialog :is(button, a, input):focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .privacy-choice:hover, .privacy-save:hover { background: var(--color-cream); color: var(--color-wine); } }
+.privacy-choice:active, .privacy-save:active { transform: scale(.98); }
+@keyframes privacy-enter { from { opacity: .75; transform: translateY(.5rem); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 40rem) { .privacy-banner { bottom: max(.5rem, env(safe-area-inset-bottom)); left: .5rem; width: calc(100vw - 1rem); padding: 1rem 1.15rem; max-height: min(70svh, 32rem); } .privacy-banner-title { font-size: 1.4rem; } .privacy-banner-copy { font-size: .8125rem; } .privacy-dialog { width: calc(100vw - 1rem); max-height: 90svh; } .privacy-category { align-items: flex-start; } .privacy-always { white-space: nowrap; } }
+@media (prefers-reduced-motion: reduce) { .privacy-banner, .privacy-dialog[open] { animation: none; } .privacy-choice, .privacy-save { transition: none; } }
+.legal-prose h2 { margin-bottom: .7rem; font: 1.75rem/1.2 var(--font-display); }
+.legal-prose p + p { margin-top: 1rem; }
+.legal-prose a { text-decoration: underline; text-underline-offset: .2em; }
+.legal-prose :is(a,button):focus-visible { outline: 2px solid var(--color-wine); outline-offset: 3px; }

@@ -1,4 +1,14 @@
 # Instruções do projeto — Il Desco
+
+> Atualização de homologação v2: o guia histórico abaixo documenta a landing anterior e **não descreve** a implementação atual. Para este commit, prevalecem as regras a seguir.
+
+- Trabalhe na branch de homologação; não faça merge ou push em `main` nem publique no domínio oficial sem autorização específica e confirmação da configuração Netlify.
+- Preserve a landing aprovada: sete seções, animações e conteúdo, sem adicionar rastreadores ou novos menus.
+- A saída pública de `npm run build` é exclusivamente `dist/`, com quatro documentos e os assets aprovados em `scripts/build.mjs`. Não versione `dist/`, minutas jurídicas, PDFs não aprovados, originais de fotografias ou credenciais.
+- A implementação é HTML estático (`index.html`), Tailwind (`src/input.css`), JavaScript (`public/assets/`) e scripts Node (`scripts/`). Não reintroduza templates ou a arquitetura antiga de `content/`.
+- `netlify.toml` contém CSP, cache e redirecionamentos jurídicos. Confirme a configuração remota da Netlify antes de qualquer publicação.
+- Execute `npm ci`, `npm run build` e os testes locais em `tests/` com o servidor simulado de `tests/server.mjs`; consulte `SECURITY-DEPLOY.md`. Não apresente medições locais como medições da Netlify.
+- Os documentos em `docs/` registram o histórico da implementação anterior; não são instruções operacionais para esta versão.
 ## Escopo e fluxo
 - Landing independente para cene aziendali di Natale 2026, inteiramente em italiano.
 - Trabalhar em feature/landing-natale-2026; preservar a página provisória de main.

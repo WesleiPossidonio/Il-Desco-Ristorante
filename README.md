@@ -1,15 +1,15 @@
-# Il Desco — Natale aziendale 2026
+# Il Desco — landing Natal 2026
 
-Landing estática em desenvolvimento na branch feature/landing-natale-2026. Página provisória da raiz preservada. Sem publicação ou merge autorizado.
+Esta branch prepara a nova landing estática para homologação. A página oficial não deve ser substituída sem autorização explícita e confirmação da configuração de produção da Netlify.
 
-## Desenvolvimento
+## Build
 
-Node.js e npm. Execute `npm ci`, `npm run build` e `npm run check`. O build gera `dist/index.html`, CSS Tailwind compilado e assets locais. netlify.toml configura somente deploy-preview com build, verificação e publicação de dist/. A configuração de produção continua no painel e precisa ser confirmada antes do lançamento. O merge deste PR não troca o index.html provisório da raiz pela nova landing.
+Node.js 22 e npm: execute `npm ci` e `npm run build`. A saída publicada é `dist/`, gerada a partir de `index.html`, `404.html`, `robots.txt`, `sitemap.xml`, `src/input.css` e dos assets explicitamente permitidos em `scripts/build.mjs`. Não versione `dist/`.
 
-Edite textos e configurações em `content/landing.json`, composição em `templates/landing.html` e estilos em `src/styles/input.css`. Fontes locais incluem a licença em `public/assets/fonts/OFL.txt`.
+`netlify.toml` declara build, diretório de publicação, CSP, cache e redirects jurídicos. Confira a configuração remota da Netlify antes de qualquer push ou merge; `main` contém o histórico do site existente. As minutas jurídicas e os PDFs oficiais não integram a nova saída de build. Rastreamento opcional está desativado.
 
-Hero conceitual aprovado; foto real na seção restaurante. Formatos originais mantidos por orientação do responsável. Otimização/conversão pendente.
+## Verificação local
 
-WhatsApp configurado a partir do PDF oficial fornecido pelo responsável: +39 351 4376149. As três propostas do PDF oficial estão disponíveis na página com nomes, preços e pratos originais. Visualização e download apontam para o mesmo documento completo, preservado sem redesenho; substituir o PDF quando o responsável fornecer o design final. Não há rastreadores. A saída permanece noindex e robots bloqueia indexação. Não utilizar como campanha publicada antes de resolver essas pendências.
+Com `dist/` gerado, inicie `TEST_PORT=4192 node tests/server.mjs` e execute, em outro terminal, `TEST_PORT=4192 node tests/seo.mjs`, `TEST_PORT=4192 node tests/privacy.mjs` e `TEST_PORT=4192 node tests/security.mjs`. Para QA WebKit via HTTPS local, siga `SECURITY-DEPLOY.md`. O servidor de teste simula a configuração; não substitui verificações HTTP e TLS na Netlify.
 
-Consulte `AGENTS.md`, `docs/PREFLIGHT.md` e `docs/DESIGN.md` para regras, evidências e limites da validação.
+Os testes de navegador locais em `tests/` usam uma instalação Playwright externa ao repositório. Sua execução em CI requer parametrizar essa dependência e instalar os navegadores; o workflow atual valida apenas o build e o diff.
