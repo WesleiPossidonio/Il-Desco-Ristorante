@@ -45,7 +45,7 @@ try {
     assert.equal(info.ogImage.length, 1);
     assert.deepEqual(info.twitterImage, info.ogImage);
     assert.ok(info.favicon?.endsWith('/public/assets/favicon-64.png'));
-    assert.equal(info.robots.length, 0);
+    assert.deepEqual(info.robots, ['noindex, nofollow, noarchive']);
     assert.equal(info.schema.length, 1);
     assert.deepEqual(info.schema[0]['@graph'].map(node => node['@type']), ['Restaurant', 'WebPage']);
     assert.equal(info.schema[0]['@graph'][0].address.addressLocality, 'Padova');
@@ -74,7 +74,7 @@ try {
     assert.equal(response.status(), 200, path);
     assert.ok(response.headers()['content-type'].includes(type), path);
   }
-  assert.match(await (await page.request.get(root + '/robots.txt')).text(), /^Sitemap: https:\/\/eventi\.ildescopadova\.com\/sitemap\.xml/m);
+  assert.match(await (await page.request.get(root + '/robots.txt')).text(), /^Disallow: \/$/m);
   const sitemap = await (await page.request.get(root + '/sitemap.xml')).text();
   assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]), [canonical]);
   assert.doesNotMatch(sitemap, /privacy-policy|cookie-policy/);

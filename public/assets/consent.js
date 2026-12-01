@@ -104,7 +104,6 @@ const markup = `
   <p class="privacy-banner-copy">Utilizziamo strumenti tecnici e, solo con il tuo consenso, potremo attivare strumenti di analisi e marketing. Attualmente gli strumenti facoltativi non sono attivi. Puoi accettare, rifiutare o personalizzare le tue preferenze. Chiudendo, resteranno disattivati.</p>
   <div class="privacy-banner-actions"><button type="button" class="privacy-choice" data-consent-action="reject">Rifiuta tutti</button><button type="button" class="privacy-choice" data-consent-action="accept">Accetta tutti</button></div>
   <button type="button" class="privacy-text-button" data-consent-action="customize">Personalizza le preferenze</button>
-  <nav aria-label="Informative sulla privacy" class="privacy-banner-links"><a href="/privacy-policy.html">Informativa sulla privacy</a><a href="/cookie-policy.html">Informativa sui cookie</a></nav>
   <p class="privacy-feedback" role="status" aria-live="polite" data-consent-feedback></p>
 </aside>
 <dialog class="privacy-dialog" aria-labelledby="privacy-dialog-title" aria-describedby="privacy-dialog-description" data-consent-dialog>
@@ -117,7 +116,6 @@ const markup = `
       <div class="privacy-category"><div><h3>Cookie necessari</h3><p>Essenziali per il corretto funzionamento del sito e la memorizzazione delle preferenze.</p></div><span class="privacy-always">Sempre attivi</span></div>
       <label class="privacy-category privacy-toggle-row"><span><strong>Analisi e statistiche</strong><span>Ci aiuterebbero a comprendere come viene utilizzato il sito e a migliorare l'esperienza di navigazione.</span><small>Previsti, non attivi: Google Analytics 4 · Microsoft Clarity</small></span><input type="checkbox" name="analytics" aria-label="Autorizza analisi e statistiche" class="privacy-toggle"></label>
       <label class="privacy-category privacy-toggle-row"><span><strong>Marketing</strong><span>Consentirebbero di misurare le campagne pubblicitarie. La personalizzazione degli annunci non è inclusa in questa scelta.</span><small>Previsti, non attivi: Google Ads · Meta Pixel</small></span><input type="checkbox" name="marketing" aria-label="Autorizza marketing" class="privacy-toggle"></label>
-      <div class="privacy-modal-links"><a href="/privacy-policy.html">Informativa sulla privacy</a><a href="/cookie-policy.html">Informativa sui cookie</a></div>
       <div class="privacy-modal-actions"><button type="button" class="privacy-choice" data-consent-action="reject">Rifiuta tutti</button><button type="button" class="privacy-choice" data-consent-action="accept">Accetta tutti</button><button type="submit" class="privacy-save">Salva le preferenze</button></div>
       <p class="privacy-feedback" role="status" aria-live="polite" data-consent-feedback></p>
     </form>
