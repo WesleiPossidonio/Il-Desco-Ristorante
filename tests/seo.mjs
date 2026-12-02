@@ -3,7 +3,6 @@ import { chromium } from '/home/wpossidonio/.nvm/versions/node/v22.23.1/lib/node
 
 const root = `http://localhost:${process.env.TEST_PORT || 4173}`;
 const canonical = 'https://eventi.ildescopadova.com/';
-const whatsappMessage = 'Grazie per averci contattato! Saremo felici di fornirti tutte le informazioni sulla nostra proposta gastronomica, sui menu e sulle possibilità di prenotazioni.';
 const browser = await chromium.launch({ headless: true, executablePath: '/usr/bin/google-chrome' });
 let checks = 0;
 const pass = name => { checks++; console.log(`✓ ${name}`); };
@@ -59,8 +58,7 @@ try {
       const url = new URL(href);
       assert.equal(url.origin, 'https://wa.me');
       assert.equal(url.pathname, '/393409125717');
-      assert.equal(url.searchParams.get('text'), whatsappMessage);
-      assert.equal(url.search.slice('?text='.length), encodeURIComponent(whatsappMessage));
+      assert.equal(url.search, '');
     }
     assert.match(info.body, /Tradizione di Natale/);
     assert.match(info.body, /€ 35,00/);
