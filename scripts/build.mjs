@@ -10,8 +10,10 @@ const assets = [
   'consent.js', 'desco-ambiente-3be6791-1200.webp', 'desco-ambiente-3be6791-720.webp',
   'desco-natale-640.webp', 'desco-natale-768.webp', 'desco-sala-360.webp', 'desco-sala-700.webp',
   'favicon-64.png', 'gsap.min.js', 'hero-1600.webp', 'hero-900.webp', 'hero.js',
+  'logo-hero.png', 'mosaico-01.webp', 'mosaico-02.webp', 'mosaico-03.webp',
+  'Pranzo di Natale.jpeg', 'Menu 31 dicembre.jpeg', 'Pranzo-di-Natale.pdf', 'Menu-31-dicembre.pdf',
   'Il_Desco_natale_di_mare_aggiornato.pdf', 'Il_Desco_sapori_di_inverno_aggiornato.pdf',
-  'Il_Desco_tradizione_di_natale_aggiornato.pdf', 'logo-hero.png', 'mosaico-01.webp', 'mosaico-02.webp', 'mosaico-03.webp',
+  'Il_Desco_tradizione_di_natale_aggiornato.pdf',
   'mosaico-04.webp', 'mosaico-05.webp', 'mosaico-06.webp', 'natale-social-1200x630.jpg',
   'privacy-config.js', 'rede-lossless.webp', 'section-02.js', 'section-03.js',
   'section-04.js', 'section-05.js', 'section-06.js', 'section-07.js', 'styles.css', 'tracking.js'

@@ -1,4 +1,57 @@
-/* Section 07 — quiet editorial close. All text and the WhatsApp link work without JavaScript. */
+/* Section 07 — quiet editorial close. Original documents remain reachable without JavaScript. */
+const menuDialog = document.querySelector('[data-finale-dialog]');
+if (menuDialog && typeof menuDialog.showModal === 'function') {
+  const image = menuDialog.querySelector('[data-finale-image]');
+  const title = menuDialog.querySelector('[data-finale-dialog-title]');
+  const original = menuDialog.querySelector('[data-finale-original]');
+  const download = menuDialog.querySelector('[data-finale-download]');
+  const zoom = menuDialog.querySelector('[data-finale-zoom]');
+  const scroller = menuDialog.querySelector('[data-finale-scroll]');
+  const error = menuDialog.querySelector('[data-finale-error]');
+  const close = menuDialog.querySelector('[data-finale-close]');
+  const previews = document.querySelectorAll('[data-finale-preview]');
+  let opener;
+  let scrollPosition;
+
+  previews.forEach(link => link.addEventListener('click', event => {
+    event.preventDefault();
+    if (menuDialog.open) return;
+    opener = link;
+    scrollPosition = window.scrollY;
+    title.textContent = link.dataset.title;
+    image.alt = link.dataset.title + ' — documento originale';
+    image.removeAttribute('src');
+    image.hidden = false;
+    error.hidden = true;
+    original.href = link.href;
+    download.href = link.dataset.pdf;
+    zoom.setAttribute('aria-pressed', 'false');
+    zoom.textContent = 'Ingrandisci';
+    image.classList.remove('is-zoomed');
+    scroller.scrollTo(0, 0);
+    menuDialog.showModal();
+    close.focus();
+    // The menu image is requested only after the visitor opens the viewer.
+    image.src = link.href;
+  }));
+
+  image.addEventListener('error', () => { image.hidden = true; error.hidden = false; });
+  zoom.addEventListener('click', () => {
+    const enlarged = image.classList.toggle('is-zoomed');
+    zoom.setAttribute('aria-pressed', String(enlarged));
+    zoom.textContent = enlarged ? 'Adatta alla finestra' : 'Ingrandisci';
+    scroller.scrollTo(0, 0);
+  });
+  close.addEventListener('click', () => menuDialog.close());
+  menuDialog.addEventListener('click', event => { if (event.target === menuDialog) menuDialog.close(); });
+  menuDialog.addEventListener('close', () => {
+    image.removeAttribute('src');
+    image.classList.remove('is-zoomed');
+    window.scrollTo(0, scrollPosition);
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+  });
+}
+
 if (window.gsap && window.ScrollTrigger) {
   gsap.registerPlugin(ScrollTrigger);
 
@@ -8,16 +61,12 @@ if (window.gsap && window.ScrollTrigger) {
   if (finale && footer) {
     const media = gsap.matchMedia();
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      const rule = finale.querySelector('[data-finale-rule]');
       const lines = gsap.utils.toArray('[data-finale-line]', finale);
       const copy = finale.querySelector('[data-finale-copy]');
       const festivities = finale.querySelector('[data-finale-feste]');
-      const proposals = gsap.utils.toArray('[data-finale-proposta]', finale);
-      const cta = finale.querySelector('[data-finale-cta]');
-      const signature = finale.querySelector('[data-finale-signature]');
       const footerItems = gsap.utils.toArray('[data-finale-footer-item]', footer);
 
-      // Construct the timeline only after entry: before then, the CTA remains usable.
+      // Construct the timeline only after entry so the document links remain usable.
       let timeline;
       const trigger = ScrollTrigger.create({
         id: 'section-07-finale',
@@ -26,20 +75,12 @@ if (window.gsap && window.ScrollTrigger) {
         once: true,
         onEnter: () => {
           timeline = gsap.timeline();
-          timeline.fromTo(rule, { scaleX: 0, transformOrigin: 'center center' },
-            { scaleX: 1, duration: .65, ease: 'power2.out' }, 0)
-            .fromTo(lines, { yPercent: 105 },
-              { yPercent: 0, duration: .88, stagger: .09, ease: 'power3.out' }, .12)
-            .fromTo(copy, { opacity: .7, y: 10 },
-              { opacity: 1, y: 0, duration: .62, ease: 'power2.out' }, .52)
-            .fromTo(festivities, { opacity: .7, y: 12 },
-              { opacity: 1, y: 0, duration: .7, ease: 'power2.out' }, .68)
-            .fromTo(proposals, { x: 10, opacity: .7 },
-              { x: 0, opacity: 1, duration: .6, stagger: .1, ease: 'power2.out' }, .84)
-            .fromTo(cta, { opacity: .7, y: 8 },
-              { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, 1.03)
-            .fromTo(signature, { opacity: 0 },
-              { opacity: 1, duration: .48, ease: 'power2.out' }, 1.18);
+          timeline.fromTo(lines, { yPercent: 35 },
+            { yPercent: 0, duration: .72, stagger: .07, ease: 'power3.out' }, 0)
+            .fromTo(copy, { opacity: .8, y: 8 },
+              { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, .16)
+            .fromTo(festivities, { opacity: .8, y: 8 },
+              { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, .22);
         }
       });
 
@@ -60,8 +101,8 @@ if (window.gsap && window.ScrollTrigger) {
         footerTrigger.kill();
         timeline?.kill();
         footerTimeline?.kill();
-        gsap.set([rule, ...lines, copy, festivities, ...proposals, cta, signature, ...footerItems],
-          { clearProps: 'transform,opacity,transformOrigin' });
+        gsap.set([...lines, copy, festivities, ...footerItems],
+          { clearProps: 'transform,opacity' });
       };
     });
   }

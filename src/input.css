@@ -101,3 +101,30 @@
 .legal-prose p + p { margin-top: 1rem; }
 .legal-prose a { text-decoration: underline; text-underline-offset: .2em; }
 .legal-prose :is(a,button):focus-visible { outline: 2px solid var(--color-wine); outline-offset: 3px; }
+
+/* Finale: editorial links and a quiet reading surface for the original festive menus. */
+.finale-action { text-decoration: underline; text-decoration-color: rgb(216 184 121 / .6); text-underline-offset: .5rem; transition: color .18s cubic-bezier(.23,1,.32,1), text-decoration-color .18s cubic-bezier(.23,1,.32,1); }
+.finale-dialog:not([open]) { display: none; }
+.finale-dialog { position: fixed; inset: 0; margin: auto; padding: 0; width: min(72rem, calc(100vw - 3rem)); height: min(56rem, calc(100dvh - 3rem)); max-width: none; max-height: none; overflow: hidden; background: var(--color-scrolled-header); color: var(--color-cream); box-shadow: 0 1.5rem 5rem rgb(0 0 0 / .45); }
+.finale-dialog::backdrop { background: rgb(12 6 3 / .88); }
+.finale-dialog[open] { animation: finale-appear .24s cubic-bezier(.23,1,.32,1) both; }
+.finale-dialog-shell { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.finale-dialog-header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem clamp(1rem, 3vw, 2rem); }
+.finale-dialog-title { margin-top: .2rem; font: clamp(1.4rem, 2.8vw, 2rem)/1.15 var(--font-display); }
+.finale-dialog-close { display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; cursor: pointer; color: var(--color-cream); transition: color .16s cubic-bezier(.23,1,.32,1); }
+.finale-dialog-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; background: #1a100b; text-align: center; }
+.finale-dialog-image { display: block; width: auto; max-width: 100%; height: auto; max-height: none; margin: 0 auto; }
+.finale-dialog-image.is-zoomed { max-width: none; width: max(100%, 62rem); }
+.finale-dialog-error { max-width: 30rem; margin: 2rem auto; padding: 1rem; line-height: 1.6; }
+.finale-dialog-tools { display: flex; flex: none; align-items: center; justify-content: center; flex-wrap: wrap; column-gap: clamp(.8rem, 3vw, 2rem); padding: .35rem 1rem max(.5rem, env(safe-area-inset-bottom)); }
+.finale-dialog-tool { display: inline-flex; min-height: 2.75rem; align-items: center; cursor: pointer; color: var(--color-gold); font-size: .8125rem; text-decoration: underline; text-decoration-color: rgb(216 184 121 / .6); text-underline-offset: .35rem; transition: color .16s cubic-bezier(.23,1,.32,1); }
+.finale-dialog :is(button, a):focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .finale-action:hover, .finale-dialog-tool:hover, .finale-dialog-close:hover { color: var(--color-cream); text-decoration-color: currentColor; } }
+@keyframes finale-appear { from { opacity: .75; transform: translateY(.5rem); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 40rem) {
+  .finale-dialog { width: 100vw; height: 100dvh; }
+  .finale-dialog-header { padding: max(.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) .75rem max(1rem, env(safe-area-inset-left)); }
+  .finale-dialog-tools { padding-right: max(.75rem, env(safe-area-inset-right)); padding-left: max(.75rem, env(safe-area-inset-left)); }
+  .finale-dialog-image.is-zoomed { width: max(100%, 52rem); }
+}
+@media (prefers-reduced-motion: reduce) { .finale-dialog[open] { animation: none; } .finale-action, .finale-dialog-tool, .finale-dialog-close { transition: none; } }
