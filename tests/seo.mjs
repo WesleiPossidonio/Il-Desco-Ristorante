@@ -3,6 +3,7 @@ import { chromium } from '/home/wpossidonio/.nvm/versions/node/v22.23.1/lib/node
 
 const root = `http://localhost:${process.env.TEST_PORT || 4173}`;
 const canonical = 'https://eventi.ildescopadova.com/';
+const whatsappMessage = 'Buongiorno! Ho visitato la vostra pagina dedicata alle cene aziendali di Natale 2026 e sarei interessato a ricevere maggiori informazioni sui menù e sulle disponibilità. Grazie!';
 const browser = await chromium.launch({ headless: true, executablePath: '/usr/bin/google-chrome' });
 let checks = 0;
 const pass = name => { checks++; console.log(`✓ ${name}`); };
@@ -58,7 +59,8 @@ try {
       const url = new URL(href);
       assert.equal(url.origin, 'https://wa.me');
       assert.equal(url.pathname, '/393409125717');
-      assert.equal(url.search, '');
+      assert.equal(url.searchParams.get('text'), whatsappMessage);
+      assert.equal(url.search.slice('?text='.length), encodeURIComponent(whatsappMessage));
     }
     assert.match(info.body, /Tradizione di Natale/);
     assert.match(info.body, /€ 35,00/);
