@@ -57,3 +57,16 @@ if (window.gsap && window.ScrollTrigger) {
     });
   }
 }
+
+// Keep the native anchor as the no-JS and reduced-motion fallback.
+const menuLink = document.querySelector('a[href="#menu-di-natale"]');
+const menuSection = document.getElementById('menu-di-natale');
+if (menuLink && menuSection) {
+  menuLink.addEventListener('click', (event) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || event.defaultPrevented) return;
+    event.preventDefault();
+    if (window.location.hash !== menuLink.hash) history.pushState(null, '', menuLink.hash);
+    menuSection.focus({ preventScroll: true });
+    menuSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
