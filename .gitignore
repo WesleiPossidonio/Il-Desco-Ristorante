@@ -1,5 +1,6 @@
 node_modules/
 dist/
+public/assets/imageAbout.jpeg
 .env
 .env.*
 !.env.example

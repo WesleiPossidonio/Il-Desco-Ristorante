@@ -8,7 +8,7 @@ const out = join(root, 'dist');
 const assets = [
   'ScrollTrigger.min.js', 'call-action-1600.webp', 'call-action-2400.webp', 'call-action-960.webp',
   'consent.js', 'desco-ambiente-3be6791-1200.webp', 'desco-ambiente-3be6791-720.webp',
-  'desco-natale-640.webp', 'desco-natale-768.webp', 'desco-sala-360.webp', 'desco-sala-700.webp',
+  'desco-natale-640.webp', 'desco-natale-768.webp', 'imageAbout-360.webp', 'imageAbout-700.webp',
   'favicon-64.png', 'gsap.min.js', 'hero-1600.webp', 'hero-900.webp', 'hero.js',
   'logo-hero.png', 'mosaico-01.webp', 'mosaico-02.webp', 'mosaico-03.webp',
   'Pranzo di Natale.jpeg', 'Menu 31 dicembre.jpeg', 'Pranzo-di-Natale.pdf', 'Menu-31-dicembre.pdf',

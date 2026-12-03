@@ -3,6 +3,7 @@ import { chromium } from '/home/wpossidonio/.nvm/versions/node/v22.23.1/lib/node
 
 const root = `http://localhost:${process.env.TEST_PORT || 4173}`;
 const canonical = 'https://eventi.ildescopadova.com/';
+const whatsappMessage = 'Buongiorno! Ho visitato la vostra pagina dedicata alle cene aziendali di Natale 2026 e sarei interessato a ricevere maggiori informazioni sui menù e sulle disponibilità. Grazie!';
 const browser = await chromium.launch({ headless: true, executablePath: '/usr/bin/google-chrome' });
 let checks = 0;
 const pass = name => { checks++; console.log(`✓ ${name}`); };
@@ -30,7 +31,7 @@ try {
         schema,
         headingCounts: { h1: document.querySelectorAll('main h1').length, h2: document.querySelectorAll('main h2').length },
         sections: document.querySelectorAll('main > section').length,
-        whatsapp: document.querySelectorAll('main a[href^="https://wa.me/"]').length,
+        whatsapp: [...document.querySelectorAll('main a[href^="https://wa.me/"]')].map(node => node.href),
         body: document.querySelector('main').innerText,
         overflow: document.documentElement.scrollWidth > innerWidth,
         imageMissingAlt: [...document.images].filter(node => !node.hasAttribute('alt')).length,
@@ -53,7 +54,14 @@ try {
     assert.equal(info.headingCounts.h1, 1);
     assert.ok(info.headingCounts.h2 >= 5);
     assert.equal(info.sections, 7);
-    assert.ok(info.whatsapp >= 2);
+    assert.ok(info.whatsapp.length >= 2);
+    for (const href of info.whatsapp) {
+      const url = new URL(href);
+      assert.equal(url.origin, 'https://wa.me');
+      assert.equal(url.pathname, '/393409125717');
+      assert.equal(url.searchParams.get('text'), whatsappMessage);
+      assert.equal(url.search.slice('?text='.length), encodeURIComponent(whatsappMessage));
+    }
     assert.match(info.body, /Tradizione di Natale/);
     assert.match(info.body, /€ 35,00/);
     assert.equal(info.imageMissingAlt, 0);
