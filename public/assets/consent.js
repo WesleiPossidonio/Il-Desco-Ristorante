@@ -101,7 +101,7 @@ const markup = `
 <aside class="privacy-banner" aria-labelledby="privacy-banner-title" data-consent-banner hidden>
   <button class="privacy-close" type="button" aria-label="Chiudi senza autorizzare cookie facoltativi" data-consent-action="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" stroke="currentColor" stroke-width="1.5"/></svg></button>
   <p class="privacy-banner-title" id="privacy-banner-title">Le tue preferenze contano.</p>
-  <p class="privacy-banner-copy">Utilizziamo strumenti tecnici e, solo con il tuo consenso, potremo attivare strumenti di analisi e marketing. Attualmente gli strumenti facoltativi non sono attivi. Puoi accettare, rifiutare o personalizzare le tue preferenze. Chiudendo, resteranno disattivati.</p>
+  <p class="privacy-banner-copy">Utilizziamo strumenti tecnici e, solo con il tuo consenso, potremo attivare strumenti di analisi e marketing. Puoi accettare, rifiutare o personalizzare le tue preferenze. Chiudendo, resteranno disattivati.</p>
   <div class="privacy-banner-actions"><button type="button" class="privacy-choice" data-consent-action="reject">Rifiuta tutti</button><button type="button" class="privacy-choice" data-consent-action="accept">Accetta tutti</button></div>
   <button type="button" class="privacy-text-button" data-consent-action="customize">Personalizza le preferenze</button>
   <nav aria-label="Informative sulla privacy" class="privacy-banner-links"><a href="/privacy-policy.html">Informativa sulla privacy</a><a href="/cookie-policy.html">Informativa sui cookie</a></nav>
@@ -112,17 +112,58 @@ const markup = `
     <button type="button" class="privacy-close" aria-label="Chiudi senza salvare modifiche" data-consent-action="dismiss"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" stroke="currentColor" stroke-width="1.5"/></svg></button>
     <p class="privacy-eyebrow">IL DESCO · PADOVA</p>
     <h2 id="privacy-dialog-title">Preferenze sulla privacy</h2>
-    <p class="privacy-dialog-intro" id="privacy-dialog-description">Scegli quali strumenti desideri autorizzare per un'eventuale attivazione futura. Attualmente gli strumenti facoltativi non sono attivi. Puoi modificare le tue preferenze in qualsiasi momento.</p>
+    <p class="privacy-dialog-intro" id="privacy-dialog-description">Scegli quali strumenti desideri autorizzare per misurare l'utilizzo del sito e le campagne. Attualmente gli strumenti facoltativi non sono attivi. Puoi modificare le tue preferenze in qualsiasi momento.</p>
     <form method="dialog" data-consent-form>
       <div class="privacy-category"><div><h3>Cookie necessari</h3><p>Essenziali per il corretto funzionamento del sito e la memorizzazione delle preferenze.</p></div><span class="privacy-always">Sempre attivi</span></div>
-      <label class="privacy-category privacy-toggle-row"><span><strong>Analisi e statistiche</strong><span>Ci aiuterebbero a comprendere come viene utilizzato il sito e a migliorare l'esperienza di navigazione.</span><small>Previsti, non attivi: Google Analytics 4 · Microsoft Clarity</small></span><input type="checkbox" name="analytics" aria-label="Autorizza analisi e statistiche" class="privacy-toggle"></label>
-      <label class="privacy-category privacy-toggle-row"><span><strong>Marketing</strong><span>Consentirebbero di misurare le campagne pubblicitarie. La personalizzazione degli annunci non è inclusa in questa scelta.</span><small>Previsti, non attivi: Google Ads · Meta Pixel</small></span><input type="checkbox" name="marketing" aria-label="Autorizza marketing" class="privacy-toggle"></label>
+      <label class="privacy-category privacy-toggle-row"><span><strong>Analisi e statistiche</strong><span>Ci aiutano a comprendere come viene utilizzato il sito e a migliorare l'esperienza di navigazione.</span><small>Servizi: Google Analytics 4 · Microsoft Clarity</small></span><input type="checkbox" name="analytics" aria-label="Autorizza analisi e statistiche" class="privacy-toggle"></label>
+      <label class="privacy-category privacy-toggle-row"><span><strong>Marketing</strong><span>Consentono di misurare le campagne pubblicitarie. La personalizzazione degli annunci non è inclusa in questa scelta.</span><small>Servizi: Google Ads · Meta Pixel</small></span><input type="checkbox" name="marketing" aria-label="Autorizza marketing" class="privacy-toggle"></label>
       <div class="privacy-modal-links"><a href="/privacy-policy.html">Informativa sulla privacy</a><a href="/cookie-policy.html">Informativa sui cookie</a></div>
       <div class="privacy-modal-actions"><button type="button" class="privacy-choice" data-consent-action="reject">Rifiuta tutti</button><button type="button" class="privacy-choice" data-consent-action="accept">Accetta tutti</button><button type="submit" class="privacy-save">Salva le preferenze</button></div>
       <p class="privacy-feedback" role="status" aria-live="polite" data-consent-feedback></p>
     </form>
   </div>
 </dialog>`;
+
+// Basic consent mode: load GTM only after consent and real interaction.
+function connectTagManager(manager) {
+  const layer = window.dataLayer = window.dataLayer || [];
+  function gtag() { layer.push(arguments); }
+  gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied',
+    ad_user_data: 'denied', ad_personalization: 'denied' });
+  let interacted = false;
+  let loaded = false;
+  let previous = { analytics: false, marketing: false };
+  function reconcile() {
+    const { preferences } = manager.getState();
+    gtag('consent', 'update', manager.scripts.getConsentState());
+    if (loaded && ((previous.analytics && !preferences.analytics) ||
+        (previous.marketing && !preferences.marketing))) {
+      window.location.reload();
+      return;
+    }
+    previous = { ...preferences };
+    if (!interacted || !(preferences.analytics || preferences.marketing)) return;
+    if (!loaded) {
+      loaded = true;
+      layer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-53DFBXCV';
+      document.head.append(script);
+    }
+    layer.push({ event: 'il_desco_consent_update', analytics_consent: preferences.analytics,
+      marketing_consent: preferences.marketing });
+  }
+  manager.subscribe(reconcile);
+  function interact() {
+    interacted = true;
+    reconcile();
+    window.removeEventListener('pointerdown', interact);
+    window.removeEventListener('keydown', interact);
+  }
+  window.addEventListener('pointerdown', interact, { passive: true });
+  window.addEventListener('keydown', interact, { passive: true });
+}
 
 function mount() {
   const scripts = createScriptManager();
@@ -179,6 +220,7 @@ function mount() {
     for (const type of ['pointerdown', 'keydown']) window.removeEventListener(type, interacted);
   };
   for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, interacted, { passive: true });
+  connectTagManager(manager);
   render(manager.getState());
 }
 
